@@ -1,0 +1,37 @@
+# Foreground process -> label. Read when the collector starts.
+# One entry per line:  process name = study | play | other   (names are not case-sensitive)
+# A process that is not listed counts as other.
+
+# study
+code.exe = study                      # VS Code
+cursor.exe = study                    # Cursor
+opencode.exe = study                  # OpenCode
+coppeliasim.exe = study               # CoppeliaSim
+winword.exe = study                   # Word
+excel.exe = study                     # Excel
+powerpnt.exe = study                  # PowerPoint
+onenote.exe = study                   # OneNote
+obsidian.exe = study                  # Obsidian
+zotero.exe = study                    # Zotero
+githubdesktop.exe = study             # GitHub Desktop
+explorer.exe = study                  # File Explorer (also the desktop and taskbar)
+
+# play
+valorant-win64-shipping.exe = play    # VALORANT
+tslgame.exe = play                    # PUBG
+league of legends.exe = play          # League of Legends (in a match)
+leagueclientux.exe = play             # League of Legends client
+tftclient-win64-shipping.exe = play   # Teamfight Tactics
+aimlab_tb.exe = play                  # Aim Lab
+riot client.exe = play                # Riot Client
+steam.exe = play                      # Steam
+
+# browsers
+chrome.exe = study                    # Chrome
+msedge.exe = study                    # Edge
+
+# used for both study and other things
+claude.exe = study                    # Claude
+weixin.exe = study                    # WeChat
+discord.exe = other                   # Discord
+outlook.exe = study                   # Outlook

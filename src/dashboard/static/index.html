@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desk Activity Monitor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="none"/><rect width="2.4" height="6" fill="rgba(255,255,255,.65)"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header>
+  <div class="titlebar">
+    <h1>Desk Activity Monitor</h1>
+    <div class="collect"><span id="liveChip" class="chip" hidden></span>
+      <div class="modes" id="modeSwitch"><button data-mode="demo">Demo</button><button data-mode="live">Live</button></div>
+      <span id="clock" class="clock"></span></div>
+  </div>
+  <div class="flow">
+    <a class="step" href="#sense" data-page="sense"><b>Sense</b><span id="flowSense">–</span><small id="flowSenseN">keyboard · mouse · camera</small></a>
+    <i>►</i>
+    <a class="step" href="#store" data-page="store"><b>Store</b><span id="flowStore">–</span><small id="flowDb">SQLite</small></a>
+    <i>►</i>
+    <a class="step" href="#features" data-page="features"><b>Features</b><span id="flowFeat">–</span><small id="flowFeatN">1-minute features</small></a>
+    <i>►</i>
+    <a class="step" href="#model" data-page="model"><b>Model</b><span id="flowModel">–</span><small id="flowModelN">MLP · 3-minute windows</small></a>
+    <i>►</i>
+    <a class="step" href="#act" data-page="act"><b>Act</b><span id="flowAct">–</span><small id="flowActN">play-time reminder</small></a>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden>
+  <span id="bannerText"></span><button id="bannerDismiss">Dismiss</button>
+</div>
+
+<main>
+<section id="page-sense" class="page">
+  <h2><em>1</em> Sense
+    <span class="collector"><span id="collectDot" class="dot"></span><span id="collectText">Connecting…</span>
+      <button id="collectBtn">Start collecting</button></span></h2>
+  <div class="tabs" id="senseTabs">
+    <button data-pane="keyboard" class="on">Keyboard</button>
+    <button data-pane="mouse">Mouse</button>
+    <button data-pane="camera">Camera</button>
+  </div>
+  <div id="pane-keyboard" class="card pane">
+    <h3>Keyboard</h3>
+    <svg id="liveKeyboard" class="keyboard"></svg>
+    <p class="readout"><b id="keyRate">0</b> key presses in the last minute</p>
+  </div>
+  <div id="pane-mouse" class="card pane" hidden>
+    <h3>Mouse</h3>
+    <canvas id="mouseCanvas" width="1000" height="400"></canvas>
+    <p class="readout"><b id="mouseSpeed">0</b> px/s
+      <span class="lamps"><span id="lampLeft" class="lamp">L</span><span id="lampRight" class="lamp">R</span><span id="lampScroll" class="lamp">scroll</span></span>
+      <span><b id="mouseRate">0</b> samples in the last minute</span></p>
+  </div>
+  <div id="pane-camera" class="card pane" hidden>
+    <h3>Camera <span id="camTitle" hidden></span>
+      <label class="toggle"><input type="checkbox" id="hideFrame"> Hide frame</label></h3>
+    <div class="camrow">
+      <div id="frameBox" class="frame"><img id="frameImg" alt=""><div id="faceBox" class="facebox"></div>
+        <div id="framePlaceholder" class="placeholder">no frame</div>
+        <span id="previewBadge" class="badge" hidden>LIVE</span></div>
+      <div class="camside">
+        <p id="camFace" class="big">–</p>
+        <div id="emoBars"></div>
+        <span id="previewMeta" hidden></span><span id="camMeta" hidden></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="page-store" class="page" hidden>
+  <h2><em>2</em> Store</h2>
+  <div class="split">
+    <div class="card"><h3 id="storeTitle">Tables</h3><span id="dataDbMeta" hidden></span><div id="dataTables"></div></div>
+    <div class="card"><h3>Sessions</h3><div id="sessionTable"></div></div>
+  </div>
+  <div class="card"><h3>Rows <select id="rowTable"></select></h3>
+    <div id="rowView" class="scroll wide"></div></div>
+</section>
+
+<section id="page-features" class="page" hidden>
+  <h2><em>3</em> Features
+    <select id="scope"></select></h2>
+  <div class="tabs" id="tabs">
+    <button data-tab="keyboard" class="on">Keyboard</button>
+    <button data-tab="mouse">Mouse</button>
+    <button data-tab="camera">Camera</button>
+    <span id="analysisRange" class="note"></span>
+  </div>
+  <div id="analysisEmpty" class="empty" hidden></div>
+  <div id="tab-keyboard" class="tab">
+    <div class="split">
+      <div class="card"><h3>Key share</h3><div id="keyHeat"></div></div>
+      <div class="card"><h3>Per-minute features</h3><div id="kbCharts"></div></div>
+    </div>
+    <div class="card"><h3>Keyboard features</h3><div id="kbTable"></div></div>
+  </div>
+  <div id="tab-mouse" class="tab" hidden>
+    <div class="split">
+      <div class="card"><h3>Per-minute features</h3><div id="msCharts"></div></div>
+      <div class="card"><h3>Pointer speed distribution</h3><div id="speedHist"></div>
+        <h3 style="margin-top:14px">Mouse features</h3><div id="msTable"></div></div>
+    </div>
+  </div>
+  <div id="tab-camera" class="tab" hidden>
+    <div class="split">
+      <div class="card"><h3>Expression by state</h3><div id="camStats"></div>
+        <div id="camCharts"></div>
+        <h3 style="margin-top:14px">Camera features</h3><div id="camTable"></div></div>
+      <div class="card"><h3>Frame-by-frame analysis</h3><div id="camObs" class="scroll"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="page-model" class="page" hidden>
+  <h2><em>4</em> Model <span id="modelNote" hidden></span></h2>
+  <div id="liveNow" class="statecard none" hidden>
+    <div id="stateName" class="statename">–</div>
+    <div id="stateConf"></div>
+    <div id="stateMinute"></div>
+  </div>
+  <div class="card">
+    <h3>Daily timeline
+      <span class="datenav"><button id="prevDay">◀</button><select id="daySelect"></select><button id="nextDay">▶</button></span>
+      <span id="daySource" class="source"></span></h3>
+    <div id="timeline"></div>
+    <p id="dayStats" class="readout"></p>
+    <details><summary id="blockSummary">Activity blocks</summary><div id="blockTable"></div></details>
+  </div>
+  <div class="card">
+    <h3>p(play) per minute</h3>
+    <div id="probChart"></div>
+  </div>
+  <div class="card">
+    <h3>Weekly overview 
+      <span class="legend"><span class="sw study"></span>study <span class="sw play"></span>play
+        <span class="sw other"></span>other <span class="sw away"></span>away
+        <span class="sw sim"></span>Simulated</span></h3>
+    <div id="week"></div>
+    <p id="weekStats" class="readout"></p>
+  </div>
+</section>
+
+<section id="page-act" class="page" hidden>
+  <h2><em>5</em> Act</h2>
+  <div class="card" id="replayCard">
+    <h3>Reminders on the recorded dataset</h3>
+    <div class="settings">
+      <label>Remind after <input type="number" id="remMinutes" min="1" max="240"> min of continuous play, then again every time that many minutes pass</label>
+      <span>Notifications: <b id="notifState">–</b> <button id="notifTest">Test notification</button></span>
+      <span id="settingsSaved" hidden></span>
+    </div>
+    <p id="replaySummary" class="readout"></p>
+    <div id="replayList"></div>
+    
+  </div>
+  <div class="card" id="liveReminder" hidden>
+    <h3>Live reminders</h3>
+    <p class="readout"><b id="playRun">0</b> <span id="playRunNote" class="note"></span></p>
+    <div class="progress"><i id="playRunBar"></i></div>
+    <div class="settings">
+      <label><input type="checkbox" id="remEnabled"> Enabled</label>
+      <label>Study hours <input type="time" id="remStart"> – <input type="time" id="remEnd"></label>
+    </div>
+    <div id="reminderList"></div>
+  </div>
+</section>
+</main>
+<div id="tooltip" class="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
