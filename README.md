@@ -28,13 +28,7 @@ unreadable:
   so the order of typing cannot be read back.
 - Camera frames are not published. `camera_obs` holds only numbers (face box, emotion scores).
 - All other tables are unchanged. `features_1min` and `predictions` were computed from the
-  raw recording, so they match the report. Recomputing features from the public copy
-  reproduces the keyboard counts and ratios but not `kb_idle_ratio`, which needs press times.
-  For the same reason the key-interval figure of `validation/timeseries_figures.py` cannot be
-  reproduced from the public copy; its other figures can.
-
-The weekly overview of the dashboard fills three days without recordings with simulated
-data; these days are hatched and labelled "Simulated".
+  raw recording, so they match the report.
 
 ## Setup
 
